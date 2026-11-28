@@ -3,10 +3,10 @@
 [ext_resource type="Script" uid="uid://bclm6we4v4mkb" path="res://scripts/item/BlessingItem.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://cl4ststbls03q" path="res://scenes/blessings/laststand_blessing.tscn" id="2"]
 [ext_resource type="Texture2D" uid="uid://jiw4e1fd2we5" path="res://assets/gfx/sprites/icon_blessing_last_stand.png" id="3"]
+[ext_resource type="Resource" uid="uid://ba866ldub6mxv" path="res://resources/data/enchantment_counter_damage_pct.tres" id="ae_counter_damage_pct"]
 [ext_resource type="Resource" uid="uid://b0cdrench005x" path="res://resources/data/enchantment_laststand_cdr_pct.tres" id="ae_laststand_cdr_pct"]
 [ext_resource type="Resource" uid="uid://b0mugaench002" path="res://resources/data/enchantment_muga.tres" id="ae_muga"]
 [ext_resource type="Script" uid="uid://b1salw3wjfq77" path="res://scripts/item/Enchantment.gd" id="ae_script"]
-[ext_resource type="Resource" path="res://resources/data/enchantment_counter_damage_pct.tres" id="ae_counter_damage_pct"]
 
 [resource]
 script = ExtResource("1")

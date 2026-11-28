@@ -4,6 +4,7 @@ class_name BlessingBase
 signal blessing_updated
 signal free_use_triggered  # 幸運：使用回数を消費せずに発動した
 
+const LOW_HP_START_RATIO_DEFAULT := 1.0  # 体力の減り具合が0から増え始める残HP割合の既定値（満タン）
 const LOW_HP_FLOOR_RATIO_DEFAULT := 0.3  # 体力の減り具合が最大になる残HP割合の既定値
 const COUNTER_DURATION_SEC := 0.67  # 反撃：被弾してから攻撃力が上がっている時間
 
@@ -193,15 +194,23 @@ func _low_hp_floor_ratio() -> float:
   return _proto.base_modifiers.get("laststand_floor_ratio", LOW_HP_FLOOR_RATIO_DEFAULT)
 
 
+func _low_hp_start_ratio() -> float:
+  """残HP割合がこれを下回ると「体力の減り具合」が0から増え始める"""
+  if _proto == null:
+    return LOW_HP_START_RATIO_DEFAULT
+  return _proto.base_modifiers.get("laststand_start_ratio", LOW_HP_START_RATIO_DEFAULT)
+
+
 func _low_hp_factor_from(current_hp: int, max_hp: int) -> float:
-  """体力の減り具合（満タン=0、floor_ratio 以下=1、間は線形）"""
+  """体力の減り具合（start_ratio 以上=0、floor_ratio 以下=1、間は線形）"""
   if max_hp <= 0:
     return 0.0
   var ratio := float(current_hp) / float(max_hp)
-  var denom := 1.0 - _low_hp_floor_ratio()
+  var floor_ratio := _low_hp_floor_ratio()
+  var denom := _low_hp_start_ratio() - floor_ratio
   if denom <= 0.0:
-    return 1.0
-  return clampf((1.0 - ratio) / denom, 0.0, 1.0)
+    return 1.0 if ratio <= floor_ratio else 0.0
+  return clampf((_low_hp_start_ratio() - ratio) / denom, 0.0, 1.0)
 
 
 func _low_hp_factor(player) -> float:

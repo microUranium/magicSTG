@@ -12,8 +12,9 @@
 script = ExtResource("1")
 blessing_scene = ExtResource("2")
 base_modifiers = {
-"laststand_floor_ratio": 0.3,
-"laststand_max_pct": 1.5
+"laststand_floor_ratio": 0.2,
+"laststand_max_pct": 1.0,
+"laststand_start_ratio": 0.5
 }
 id = &"blessing_laststand"
 item_type = 0

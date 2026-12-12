@@ -117,7 +117,10 @@ enum SpawnPositionMode {
 ## 追尾区間（homing_distance）を飛ぶ間に補正できる横ズレ量（px）。0 = 追尾なし。
 @export var homing_correction_px: float = 0.0
 ## 追尾が有効な飛行距離（px）。秒ではなく距離で切ることで弾速差の影響を受けない。
+## 追尾開始（homing_start_distance を飛んだ時点）から数える。
 @export var homing_distance: float = 800.0
+## 発射後、追尾を始めるまでに直進する距離（px）。ロックもこの時点で行う。
+@export var homing_start_distance: float = 100.0
 ## ロック対象を進行方向から何度以内に絞るか（度）。真横・後方の敵を掴まないようにする。
 @export var homing_lock_angle_deg: float = 60.0
 ## 角速度の上限（度/秒）。低速弾で旋回が過剰にならないようにする安全弁。

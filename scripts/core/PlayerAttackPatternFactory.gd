@@ -135,10 +135,29 @@ static func update_pattern_from_enchantments(
   pattern.homing_correction_px = max(
     0.0, _apply_enchantment_modifiers(item_inst, base_homing, "homing_correction_px")
   )
+  # 高レベルの追尾は、ロックできる角度と角速度上限も広げる（真横の敵まで曲がり切れるように）
+  var proto_pattern: AttackPattern = item_inst.prototype.attack_pattern
+  var base_lock_angle: float = (
+    proto_pattern.homing_lock_angle_deg
+    if proto_pattern
+    else AttackPattern.new().homing_lock_angle_deg
+  )
+  var base_max_turn: float = (
+    proto_pattern.homing_max_turn_rate_deg
+    if proto_pattern
+    else AttackPattern.new().homing_max_turn_rate_deg
+  )
+  pattern.homing_lock_angle_deg = clampf(
+    _apply_enchantment_modifiers(item_inst, base_lock_angle, "homing_lock_angle_deg"), 0.0, 180.0
+  )
+  pattern.homing_max_turn_rate_deg = max(
+    0.0, _apply_enchantment_modifiers(item_inst, base_max_turn, "homing_max_turn_rate_deg")
+  )
   # SHOT_ON_HIT の二次弾にも同じ追尾設定を引き継ぐ
   if pattern.on_hit_pattern:
     pattern.on_hit_pattern.homing_correction_px = pattern.homing_correction_px
     pattern.on_hit_pattern.homing_distance = pattern.homing_distance
+    pattern.on_hit_pattern.homing_start_distance = pattern.homing_start_distance
     pattern.on_hit_pattern.homing_lock_angle_deg = pattern.homing_lock_angle_deg
     pattern.on_hit_pattern.homing_max_turn_rate_deg = pattern.homing_max_turn_rate_deg
     pattern.on_hit_pattern.homing_relock_on_target_lost = pattern.homing_relock_on_target_lost

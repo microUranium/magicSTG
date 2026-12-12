@@ -220,7 +220,9 @@ func _get_available_enchant_keys() -> Array[String]:
     "angle_spread",
     "spread_bullet_count",
     "beam_duration",
-    "homing_correction_px"
+    "homing_correction_px",
+    "homing_lock_angle_deg",
+    "homing_max_turn_rate_deg"
   ]
 
 

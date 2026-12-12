@@ -88,7 +88,7 @@ func test_spread_pattern_configuration() -> void:
 
   assert_object(on_hit_pattern).is_not_null()
   assert_int(on_hit_pattern.direction_type).is_equal(AttackPattern.DirectionType.RANDOM)
-  assert_int(on_hit_pattern.bullet_count).is_equal(4)
+  assert_int(on_hit_pattern.bullet_count).is_equal(3)
   assert_float(on_hit_pattern.bullet_speed).is_equal(800.0)
 
 
@@ -97,7 +97,7 @@ func test_base_modifiers_present() -> void:
   assert_bool(resource.base_modifiers.has("bullet_speed")).is_true()
   assert_bool(resource.base_modifiers.has("spread_bullet_count")).is_true()
   assert_float(resource.base_modifiers["bullet_speed"]).is_equal(800.0)
-  assert_int(resource.base_modifiers["spread_bullet_count"]).is_equal(4)
+  assert_int(resource.base_modifiers["spread_bullet_count"]).is_equal(3)
 
 
 func test_on_hit_trigger_once_flag() -> void:

@@ -19,11 +19,12 @@ size = Vector2(4, 40)
 [node name="Beam" type="Area2D"]
 script = ExtResource("1_jsy6y")
 damage_tick_sec = 0.0666667
+desired_length = 1400.0
 
 [node name="ShapeCast2D" type="ShapeCast2D" parent="."]
 enabled = false
 shape = SubResource("RectangleShape2D_cast")
-target_position = Vector2(0, -1000)
+target_position = Vector2(0, -1400)
 collision_mask = 2
 collide_with_areas = true
 
@@ -54,4 +55,4 @@ visible = false
 [node name="MuzzleFlashPoint" type="Node2D" parent="."]
 
 [node name="ImpactEffectPoint" type="Node2D" parent="."]
-position = Vector2(0, -1000)
+position = Vector2(0, -1400)

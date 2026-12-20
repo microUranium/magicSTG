@@ -18,9 +18,17 @@ const DEAD_ENEMY_STUB := preload("res://tests/stubs/DeadEnemyStub.gd")
 
 const PLAY_RECT := Rect2(0, 0, 896, 960)
 const DISTANCE := 800.0  # 追尾が有効な飛行距離の既定値
+const START_DISTANCE := 100.0  # 追尾を始めるまでに直進する距離の既定値
+# 弾道の性質を確かめるテスト用の補正量（エンチャントの実際のティア値とは独立）
 const CORRECTION_L1 := 60.0
 const CORRECTION_L2 := 150.0
 const CORRECTION_L3 := 300.0
+# エンチャント「追尾」の実際のティア値
+const TIER_CORRECTION := {1: 150.0, 2: 450.0, 3: 4000.0}
+const DEFAULT_LOCK_ANGLE := 60.0
+const DEFAULT_MAX_TURN := 180.0
+const L3_LOCK_ANGLE := 100.0  # 60 + 40
+const L3_MAX_TURN := 720.0  # 180 + 540
 
 var _scene: Node2D
 var _saved_play_rect: Rect2
@@ -102,6 +110,7 @@ func test_pattern_homing_defaults() -> void:
   assert_float(pattern.homing_distance).is_equal_approx(DISTANCE, 0.0001)
   assert_float(pattern.homing_lock_angle_deg).is_equal_approx(60.0, 0.0001)
   assert_bool(pattern.homing_relock_on_target_lost).is_true()
+  assert_float(pattern.homing_start_distance).is_equal_approx(START_DISTANCE, 0.0001)
 
 
 func test_bullet_without_setup_flies_straight() -> void:
@@ -252,6 +261,47 @@ func test_homing_stops_after_distance() -> void:
   assert_float(_turn_from_up(bullet)).is_equal_approx(angle_after_window, 0.0001)
 
 
+func test_flies_straight_until_start_distance() -> void:
+  """start_distance を飛ぶまでは曲がらず、ロックもしない。飛び切った時点でロックして曲がり始める"""
+  var target := _make_target(Vector2(700, 300))
+  var bullet := _make_bullet(Vector2(400, 900), Vector2.UP, 500.0)
+  bullet.setup_homing(CORRECTION_L3, DISTANCE, 60.0, 180.0, true, START_DISTANCE)
+
+  assert_object(bullet._homing_target).is_null()
+  _advance(bullet, 45, 2.0 / 500.0)  # 90px：まだ直進
+  assert_object(bullet._homing_target).is_null()
+  assert_float(_turn_from_up(bullet)).is_equal_approx(0.0, 0.0001)
+
+  _advance(bullet, 10, 2.0 / 500.0)  # 110px：追尾開始
+  assert_object(bullet._homing_target).is_same(target)
+  assert_float(_turn_from_up(bullet)).is_greater(0.0)
+
+
+func test_locks_at_start_distance_not_at_fire() -> void:
+  """ロックは発射時ではなく追尾開始時に行う（その間に現れた敵も狙える）"""
+  var bullet := _make_bullet(Vector2(400, 900), Vector2.UP, 500.0)
+  bullet.setup_homing(CORRECTION_L3, DISTANCE, 60.0, 180.0, true, START_DISTANCE)
+  _advance(bullet, 25, 2.0 / 500.0)  # 50px
+  var target := _make_target(Vector2(500, 300))  # 直進中に出現
+
+  _advance(bullet, 30, 2.0 / 500.0)  # 110px
+
+  assert_object(bullet._homing_target).is_same(target)
+
+
+func test_homing_distance_counts_from_start() -> void:
+  """追尾区間（distance）は追尾開始から数える"""
+  _make_target(Vector2(700, 100))
+  var bullet := _make_bullet(Vector2(400, 900), Vector2.UP, 500.0)
+  bullet.setup_homing(CORRECTION_L3, 100.0, 60.0, 180.0, true, START_DISTANCE)
+
+  _advance(bullet, 75, 2.0 / 500.0)  # 150px：開始から 50px なのでまだ追尾中
+  assert_float(bullet._homing_radius).is_greater(0.0)
+
+  _advance(bullet, 30, 2.0 / 500.0)  # 210px：開始から 110px で追尾終了
+  assert_float(bullet._homing_radius).is_equal_approx(0.0, 0.0001)
+
+
 # =====================================================================
 # 6. ターゲット消失
 # =====================================================================
@@ -349,14 +399,19 @@ func test_enchantment_tier_values() -> void:
   var enchant: Enchantment = load(ENCHANT_PATH)
 
   assert_str(str(enchant.id)).is_equal("homing_correction_px_add")
-  assert_float(enchant.get_modifiers(1)["homing_correction_px_add"]).is_equal_approx(
-    CORRECTION_L1, 0.01
+  for level in TIER_CORRECTION:
+    var mods := enchant.get_modifiers(level)
+    assert_float(mods["homing_correction_px_add"]).is_equal_approx(TIER_CORRECTION[level], 0.01)
+    # ロック角度・角速度上限を広げるのは Lv3 のみ
+    if level < 3:
+      assert_bool(mods.has("homing_lock_angle_deg_add")).is_false()
+      assert_bool(mods.has("homing_max_turn_rate_deg_add")).is_false()
+  var lv3 := enchant.get_modifiers(3)
+  assert_float(lv3["homing_lock_angle_deg_add"]).is_equal_approx(
+    L3_LOCK_ANGLE - DEFAULT_LOCK_ANGLE, 0.01
   )
-  assert_float(enchant.get_modifiers(2)["homing_correction_px_add"]).is_equal_approx(
-    CORRECTION_L2, 0.01
-  )
-  assert_float(enchant.get_modifiers(3)["homing_correction_px_add"]).is_equal_approx(
-    CORRECTION_L3, 0.01
+  assert_float(lv3["homing_max_turn_rate_deg_add"]).is_equal_approx(
+    L3_MAX_TURN - DEFAULT_MAX_TURN, 0.01
   )
 
 
@@ -377,7 +432,46 @@ func test_factory_applies_homing_from_enchantment() -> void:
 
   PlayerAttackPatternFactory.update_pattern_from_enchantments(pattern, inst)
 
-  assert_float(pattern.homing_correction_px).is_equal_approx(CORRECTION_L2, 0.01)
+  assert_float(pattern.homing_correction_px).is_equal_approx(TIER_CORRECTION[2], 0.01)
+  # Lv2 ではロック角度・角速度上限は既定のまま
+  assert_float(pattern.homing_lock_angle_deg).is_equal_approx(DEFAULT_LOCK_ANGLE, 0.01)
+  assert_float(pattern.homing_max_turn_rate_deg).is_equal_approx(DEFAULT_MAX_TURN, 0.01)
+
+
+func test_factory_applies_lv3_lock_angle_and_turn_rate() -> void:
+  var inst := _make_item_instance(3)
+  var pattern := PlayerAttackPatternFactory.create_pattern_from_item_instance(inst)
+
+  PlayerAttackPatternFactory.update_pattern_from_enchantments(pattern, inst)
+
+  assert_float(pattern.homing_correction_px).is_equal_approx(TIER_CORRECTION[3], 0.01)
+  assert_float(pattern.homing_lock_angle_deg).is_equal_approx(L3_LOCK_ANGLE, 0.01)
+  assert_float(pattern.homing_max_turn_rate_deg).is_equal_approx(L3_MAX_TURN, 0.01)
+
+
+func test_lv3_hits_target_directly_beside() -> void:
+  """Lv3 のロック角度・角速度上限なら、真横（同じ高さ）の敵をロックして曲がり切れる。
+  直進区間（start_distance）なしでの旋回性能の確認。実際の弾は既定で 100px 直進してからロックするため、
+  発射位置の真横にいた敵は追尾開始時には斜め後方になり、ロック角度（100°）の外になる。"""
+  var target := _make_target(Vector2(650, 800))
+  var bullet := _make_bullet(Vector2(400, 800), Vector2.UP, 1000.0)
+  bullet.setup_homing(TIER_CORRECTION[3], DISTANCE, L3_LOCK_ANGLE, L3_MAX_TURN)
+  assert_object(bullet._homing_target).is_same(target)
+
+  var closest := INF
+  for i in range(60):
+    _advance(bullet, 1, 1.0 / 60.0)
+    closest = min(closest, bullet.global_position.distance_to(target.global_position))
+  assert_float(closest).is_less(20.0)
+
+
+func test_lv2_does_not_lock_target_directly_beside() -> void:
+  """Lv2 まではロック角度が既定（60°）のため、真横の敵は狙わない"""
+  _make_target(Vector2(650, 800))
+  var bullet := _make_bullet(Vector2(400, 800), Vector2.UP, 1000.0)
+  bullet.setup_homing(TIER_CORRECTION[2], DISTANCE, DEFAULT_LOCK_ANGLE, DEFAULT_MAX_TURN)
+
+  assert_object(bullet._homing_target).is_null()
 
 
 func test_factory_without_enchantment_leaves_homing_off() -> void:
@@ -398,4 +492,6 @@ func test_factory_update_is_idempotent() -> void:
   PlayerAttackPatternFactory.update_pattern_from_enchantments(pattern, inst)
   PlayerAttackPatternFactory.update_pattern_from_enchantments(pattern, inst)
 
-  assert_float(pattern.homing_correction_px).is_equal_approx(CORRECTION_L3, 0.01)
+  assert_float(pattern.homing_correction_px).is_equal_approx(TIER_CORRECTION[3], 0.01)
+  assert_float(pattern.homing_lock_angle_deg).is_equal_approx(L3_LOCK_ANGLE, 0.01)
+  assert_float(pattern.homing_max_turn_rate_deg).is_equal_approx(L3_MAX_TURN, 0.01)

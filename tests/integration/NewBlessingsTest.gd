@@ -100,6 +100,37 @@ func test_laststand_bonus_by_hp() -> void:
   assert_float(bl.get_damage_bonus_pct(player, null, {})).is_equal_approx(1.5, 0.001)
 
 
+# 背水：開始ライン(start_ratio)以上は0、そこから floor まで線形、floor 以下で最大
+func test_laststand_bonus_with_start_ratio() -> void:
+  var inst := _make_item(
+    LastStandBlessing,
+    {"laststand_max_pct": 1.0, "laststand_start_ratio": 0.5, "laststand_floor_ratio": 0.2}
+  )
+  var bl = inst.prototype.blessing_scene.instantiate()
+  bl.item_inst = inst
+  sandbox.add_child(bl)
+  bl.on_equip(null)
+
+  var player := PlayerStubLS.new()
+  sandbox.add_child(player)
+  player.hp_node.max_hp = 50
+
+  player.hp_node.current_hp = 40  # 8割 → 開始ライン以上
+  assert_float(bl.get_damage_bonus_pct(player, null, {})).is_equal_approx(0.0, 0.001)
+
+  player.hp_node.current_hp = 25  # 5割ちょうど → まだ0
+  assert_float(bl.get_damage_bonus_pct(player, null, {})).is_equal_approx(0.0, 0.001)
+
+  player.hp_node.current_hp = 20  # 4割 → (0.5-0.4)/0.3
+  assert_float(bl.get_damage_bonus_pct(player, null, {})).is_equal_approx(1.0 / 3.0, 0.001)
+
+  player.hp_node.current_hp = 10  # 2割 → 最大
+  assert_float(bl.get_damage_bonus_pct(player, null, {})).is_equal_approx(1.0, 0.001)
+
+  player.hp_node.current_hp = 5  # 2割未満 → 最大維持
+  assert_float(bl.get_damage_bonus_pct(player, null, {})).is_equal_approx(1.0, 0.001)
+
+
 # 基底値ベースの加算合成：10 + 10*0.5 + 10*0.5 = 20
 func test_container_additive_damage_stacking() -> void:
   # コンテナは _ready（savedata読込・親Node2D要求）を避けるためツリーに入れない
@@ -187,7 +218,7 @@ func test_proximity_gyoshu_enchant() -> void:
   assert_float(bl.get_damage_bonus_pct(player, enemy, {})).is_equal_approx(0.25, 0.001)
 
 
-# 背水：無我(L2)で与ダメ最大1.95、必死(L3,0.5)で最低HP時クールタイム倍率0.5
+# 背水：無我(L2)で与ダメ最大1.95、必死(L3,0.35)で最低HP時クールタイム倍率0.65
 func test_laststand_muga_and_hisshi() -> void:
   var inst := _make_item_enc(
     LastStandBlessing,
@@ -209,8 +240,8 @@ func test_laststand_muga_and_hisshi() -> void:
 
   # 無我込みの最大倍率: 1.5*(1+0.30)=1.95
   assert_float(bl.get_damage_bonus_pct(player, null, {})).is_equal_approx(1.95, 0.001)
-  # 必死: 1 - 0.5*1 = 0.5
-  assert_float(bl.get_attack_cooldown_mult(player)).is_equal_approx(0.5, 0.001)
+  # 必死: 1 - 0.35*1 = 0.65
+  assert_float(bl.get_attack_cooldown_mult(player)).is_equal_approx(0.65, 0.001)
 
   # 満タンならクールタイム短縮なし（等倍）
   player.hp_node.current_hp = 10

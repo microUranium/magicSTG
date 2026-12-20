@@ -34,6 +34,9 @@ var _homing_relock: bool = true  # ターゲット消失時に再ロックする
 var _homing_target: Node2D = null  # ロック中のターゲット
 var _homing_travel: float = 0.0  # 追尾開始からの実移動距離
 var _homing_prev_position: Vector2 = Vector2.ZERO
+var _homing_start_distance: float = 0.0  # 発射後、追尾を始めるまでに直進する距離（px）
+var _homing_waiting: bool = false  # 追尾開始待ち（直進中）か
+var _homing_wait_travel: float = 0.0  # 発射からの実移動距離（追尾開始待ちの間）
 
 const AFTERIMAGE_SCENE = preload("res://scenes/effects/after_image.tscn")
 
@@ -217,13 +220,16 @@ func setup_homing(
   distance: float,
   lock_angle_deg: float = 60.0,
   max_turn_rate_deg: float = 180.0,
-  relock_on_target_lost: bool = true
+  relock_on_target_lost: bool = true,
+  start_distance: float = 0.0
 ) -> void:
-  """追尾を有効化し、発射時点のターゲットをロックする。
+  """追尾を有効化し、追尾開始時点のターゲットをロックする。
 
   correction_px: distance を飛ぶ間に補正できる横ズレ量（px）
   旋回半径 r = distance^2 / (2 * correction_px) で、以後は曲率一定で旋回する。
   角速度は ω = 現在速度 / r となるため、弾速が変わっても曲がり方（軌跡の形）は変わらない。
+  start_distance: 発射後この距離を直進してから追尾を始める（ロックもその時点で行う）。
+  追尾区間 distance は追尾開始から数える。
 
   呼び出し側は global_position / direction / speed / movement_config を設定した後に呼ぶこと。
   """
@@ -247,7 +253,11 @@ func setup_homing(
   _homing_radius = distance * distance / (2.0 * correction_px)
   _homing_travel = 0.0
   _homing_prev_position = global_position
-  _homing_target = _find_homing_lock_target()
+  _homing_start_distance = max(0.0, start_distance)
+  _homing_wait_travel = 0.0
+  _homing_waiting = _homing_start_distance > 0.0
+  if not _homing_waiting:
+    _homing_target = _find_homing_lock_target()
 
 
 func _homing_is_velocity_driven() -> bool:
@@ -282,6 +292,16 @@ func _update_homing_overlay(delta: float) -> void:
   if _homing_radius <= 0.0:
     return
   if not is_inside_tree() or is_queued_for_deletion():
+    return
+
+  # 追尾開始待ち：start_distance を直進し終えたら、その時点の前方でロックして追尾を始める
+  if _homing_waiting:
+    _homing_wait_travel += global_position.distance_to(_homing_prev_position)
+    _homing_prev_position = global_position
+    if _homing_wait_travel < _homing_start_distance:
+      return
+    _homing_waiting = false
+    _homing_target = _find_homing_lock_target()
     return
 
   # 追尾区間の終了判定は実移動距離で行う（速度変化・重力の影響を正しく拾うため）

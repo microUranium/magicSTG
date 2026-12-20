@@ -957,7 +957,8 @@ func _apply_bullet_homing(bullet: Node, pattern: AttackPattern) -> void:
     pattern.homing_distance,
     pattern.homing_lock_angle_deg,
     pattern.homing_max_turn_rate_deg,
-    pattern.homing_relock_on_target_lost
+    pattern.homing_relock_on_target_lost,
+    pattern.homing_start_distance
   )
 
 

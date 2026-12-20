@@ -7,7 +7,7 @@
 script = ExtResource("2")
 level = 1
 modifiers = {
-"hp_add": 3
+"hp_add": 10
 }
 metadata/_custom_type_script = "uid://c4v5bw8t8ls4n"
 
@@ -15,7 +15,7 @@ metadata/_custom_type_script = "uid://c4v5bw8t8ls4n"
 script = ExtResource("2")
 level = 2
 modifiers = {
-"hp_add": 6
+"hp_add": 20
 }
 metadata/_custom_type_script = "uid://c4v5bw8t8ls4n"
 
@@ -23,7 +23,7 @@ metadata/_custom_type_script = "uid://c4v5bw8t8ls4n"
 script = ExtResource("2")
 level = 3
 modifiers = {
-"hp_add": 10
+"hp_add": 40
 }
 metadata/_custom_type_script = "uid://c4v5bw8t8ls4n"
 

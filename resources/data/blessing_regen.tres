@@ -13,7 +13,7 @@ script = ExtResource("1_4o0dt")
 blessing_scene = ExtResource("1_rdobt")
 base_modifiers = {
 "regen_amount": 1,
-"regen_interval_sec": 5
+"regen_interval_sec": 4
 }
 id = &"blessing_regen"
 item_type = 0

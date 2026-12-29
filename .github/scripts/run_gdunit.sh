@@ -12,13 +12,16 @@ SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
 mkdir -p "$LOG_DIR"
 failed=0
 
-# run_suite <名前> <テストのパス> <制限時間（秒）>
+# run_suite <名前> <制限時間（秒）> <テストファイル>...
 run_suite() {
-  local name="$1" path="$2" limit="$3"
-  local log="$LOG_DIR/$name.log" reason="" code=0 start=$SECONDS
+  local name="$1" limit="$2"
+  shift 2
+  local log="$LOG_DIR/$name.log" reason="" code=0 start=$SECONDS file
+  local targets=()
+  for file in "$@"; do targets+=(-a "$file"); done
 
   "$GODOT_BIN" --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
-    --ignoreHeadlessMode -c -rd "res://reports/$name" -a "$path" </dev/null >"$log" 2>&1 &
+    --ignoreHeadlessMode -c -rd "res://reports/$name" "${targets[@]}" </dev/null >"$log" 2>&1 &
   local pid=$!
 
   # -d ではスクリプトエラーが起きるとデバッガーで止まり終了しなくなるため、検出したら打ち切る
@@ -69,16 +72,22 @@ run_suite() {
   echo "::endgroup::"
 }
 
+# ファイルの列挙順は環境によって変わるため、常に名前順で実行する
+list_suites() {
+  grep -rl --include='*.gd' '^extends GdUnitTestSuite' "$1" | LC_ALL=C sort
+}
+
 printf '| | テスト | 時間 | 結果 |\n|---|---|---|---|\n' >>"$SUMMARY"
 
 case "${1:-}" in
   unit)
-    run_suite unit tests/unit 480
+    mapfile -t suites < <(list_suites tests/unit)
+    run_suite unit 480 "${suites[@]}"
     ;;
   integration)
     while IFS= read -r file; do
-      run_suite "$(basename "$file" .gd)" "$file" 120
-    done < <(find tests/integration -name '*Test.gd' | sort)
+      run_suite "$(basename "$file" .gd)" 120 "$file"
+    done < <(list_suites tests/integration)
     ;;
   *)
     echo "usage: $0 unit|integration" >&2

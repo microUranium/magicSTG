@@ -8,6 +8,7 @@
 #   6. 加護の与ダメージ補正が乗る
 #   7. ファクトリー：位置のずらしなし、持続時間はデータ＋持続エンチャント、貫通エンチャント
 #   8. 付与できるエンチャント（速射・貫通・持続）
+#   9. 長さはプレイ領域の対角線以上（増弾で斜めに広がっても途切れない）
 extends GdUnitTestSuite
 
 const PLAYER_BEAM_SCENE := "res://scenes/attackCores/player/beam.tscn"
@@ -262,3 +263,12 @@ func test_triple_burst_does_not_allow_rapid_fire() -> void:
   var item: ItemBase = load(TRIPLE_BURST_PATH)
   assert_bool(item.allows_enchantment(load(COOLDOWN_PATH))).is_false()
   assert_bool(item.allows_enchantment(load(PENETRATION_PATH))).is_true()
+
+
+# 9. 長さ：増弾で斜めに広がっても、プレイ領域の端まで途切れずに届く
+func test_player_beam_reaches_play_area_diagonal() -> void:
+  var beam: UniversalBeam = auto_free(load(PLAYER_BEAM_SCENE).instantiate())
+  # プレイ領域（1280 - HUD 384）x 960 の対角線。どこから斜めに撃っても端まで届く長さ
+  var diagonal := Vector2(1280 - PlayArea.hud_width, 960).length()
+
+  assert_float(beam.desired_length).is_greater_equal(diagonal)

@@ -91,7 +91,7 @@ func test_luck_enchantment_data() -> void:
   assert_str(str(enchant.id)).is_equal("blessing_free_use_chance_pct")
   assert_str(enchant.display_name).is_equal("幸運")
   assert_str(enchant.description).is_equal("一定確率で使用回数を消費せずに加護を発動します。")
-  var expected := {1: 0.1, 2: 0.3, 3: 0.7}
+  var expected := {1: 0.1, 2: 0.3, 3: 0.5}
   for level in expected:
     var chance := float(enchant.get_modifiers(level)["blessing_free_use_chance_pct"])
     assert_float(chance).is_equal_approx(expected[level], 0.0001)

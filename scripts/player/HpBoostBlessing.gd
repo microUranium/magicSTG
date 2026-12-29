@@ -41,12 +41,15 @@ func _apply() -> void:
   _grant_extra_hp()
 
 
-## 庇護：ステージ開始時（装備時）に、最大体力（この加護・増健を反映後）の割合だけ追加の体力を得る
+## 庇護：ステージ開始時（装備時）に、最大体力の割合だけ追加の体力を得る。
+## 参照する最大体力はエンチャントによる上昇（増健・割合系）を含まない値
+## （プレイヤー基礎HP + この加護の基礎 hp_add）とする。
 func _grant_extra_hp() -> void:
   var pct := _sum_pct("hp_extra_pct")
   if pct <= 0.0 or not player_ref.hp_node.has_method("set_extra_hp"):
     return
-  player_ref.hp_node.set_extra_hp(int(round(player_ref.hp_node.max_hp * pct)))
+  var base_max: int = _orig_max + int(_proto.base_modifiers.get("hp_add", 0))
+  player_ref.hp_node.set_extra_hp(int(round(base_max * pct)))
 
 
 func _on_unequip_impl(_player) -> void:

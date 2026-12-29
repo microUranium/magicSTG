@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://cisl1a65xgxeq" path="res://scripts/core/AttackWarningConfig.gd" id="7_warn"]
 [ext_resource type="Texture2D" uid="uid://ba5ceibuornle" path="res://assets/gfx/sprites/icon_magic_boomerang.png" id="8_icon"]
 [ext_resource type="Script" uid="uid://31siypvcpkwh" path="res://scripts/item/AttackCoreItem.gd" id="9_item"]
-[ext_resource type="Resource" path="res://resources/data/enchantment_bullet_count_add.tres" id="ae_bullet_count_add"]
+[ext_resource type="Resource" uid="uid://bk73r41qbk72l" path="res://resources/data/enchantment_bullet_count_add.tres" id="ae_bullet_count_add"]
 [ext_resource type="Resource" uid="uid://d1s06gkc12ui4" path="res://resources/data/enchantment_cooldown_pct.tres" id="ae_cooldown_pct"]
 [ext_resource type="Resource" path="res://resources/data/enchantment_penetration_add.tres" id="ae_penetration_add"]
 [ext_resource type="Script" uid="uid://b1salw3wjfq77" path="res://scripts/item/Enchantment.gd" id="ae_script"]
@@ -79,6 +79,7 @@ bullet_lifetime = 0.0
 bullet_lifetime_max = 0.0
 auto_start = true
 penetration_count = 3
+immune_to_blessings = false
 contact_damage_tick_sec = 0.0
 bullet_visual_config = SubResource("Resource_visual")
 bullet_movement_config = SubResource("Resource_movement")
@@ -98,6 +99,7 @@ direction_type = 0
 base_direction = Vector2(0, -1)
 angle_spread = 30.0
 angle_offset = 0.0
+sweep_spread = false
 circle_radius = 100.0
 rotation_speed = 90.0
 rotation_duration = 3.0

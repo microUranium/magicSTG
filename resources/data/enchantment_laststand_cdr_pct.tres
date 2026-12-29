@@ -7,7 +7,7 @@
 script = ExtResource("2")
 level = 1
 modifiers = {
-"laststand_cdr_pct": 0.15
+"laststand_cdr_pct": 0.1
 }
 metadata/_custom_type_script = "uid://c4v5bw8t8ls4n"
 
@@ -15,7 +15,7 @@ metadata/_custom_type_script = "uid://c4v5bw8t8ls4n"
 script = ExtResource("2")
 level = 2
 modifiers = {
-"laststand_cdr_pct": 0.3
+"laststand_cdr_pct": 0.2
 }
 metadata/_custom_type_script = "uid://c4v5bw8t8ls4n"
 
@@ -23,7 +23,7 @@ metadata/_custom_type_script = "uid://c4v5bw8t8ls4n"
 script = ExtResource("2")
 level = 3
 modifiers = {
-"laststand_cdr_pct": 0.5
+"laststand_cdr_pct": 0.35
 }
 metadata/_custom_type_script = "uid://c4v5bw8t8ls4n"
 

@@ -4,6 +4,9 @@ class_name BulletBase
 @export var target_group: String = "enemies"
 @export var damage: int = 1
 var penetration_count: int = 0  # 貫通回数 0=貫通なし 1以上=貫通回数 -1=無限貫通
+## 加護の影響を受けないか（打消の加護で消えず、時界の加護の結界で遅くも消えもしない）。
+## destroy_bullet（ステージ側の一斉消去）では消える
+var immune_to_blessings: bool = false
 var hit_count: int = 0  # 現在のヒット回数
 
 # === 1F無敵設定 ===
@@ -20,6 +23,8 @@ var on_hit_use_hit_position: bool = true
 var on_hit_trigger_once: bool = true
 ## 発動済みフラグ
 var _on_hit_triggered: bool = false
+## 消えるときの爆発でダメージフィールドを出さないか（弾の一斉消去・画面外で消えたとき）
+var _suppress_damage_field: bool = false
 
 # === 接触継続ダメージ設定 ===
 ## 接触中のダメージ間隔（秒）。0 = 無効＝従来どおり進入時に1回だけダメージ。
@@ -76,12 +81,16 @@ func vanish() -> void:
 
 func _destroy_bullet() -> void:
   """シグナルによる弾の破壊（即座削除）"""
+  _suppress_damage_field = true  # 一斉消去で画面中にフィールドが残らないようにする
   _immediate_removal()
 
 
 func _on_destroy_by_target(group: String) -> void:
   """指定ターゲットグループを狙う弾のみ破壊（打消の加護など）"""
+  if immune_to_blessings:
+    return
   if target_group == group:
+    _suppress_damage_field = true
     _immediate_removal()
 
 
@@ -142,6 +151,11 @@ func _on_area_entered(body):
       if body not in _contact_targets:
         _contact_targets.append(body)
       _trigger_on_hit_pattern(body)  # 初回接触イベントは従来どおり発火させる
+      return
+
+    # ダメージ0の弾（演出用・撃破時にダメージフィールドだけを残す弾など）は当たらずにすり抜ける。
+    # 当たると 0 ダメージの被弾として加護の被弾処理（シールドの回復待ちのリセットなど）が動いてしまう
+    if damage <= 0:
       return
 
     body.take_damage(_resolve_damage(body))  # 敵側に take_damage 実装がある前提

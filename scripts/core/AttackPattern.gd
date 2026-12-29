@@ -26,6 +26,9 @@ enum SpawnPositionMode {
 @export var bullet_lifetime_max: float = 0.0
 @export var auto_start: bool = true  # AttackCoreの自動発射設定
 @export var penetration_count: int = 0  # 貫通回数 0=貫通なし 1以上=貫通回数 -1=無限貫通
+## 加護の影響を受けない弾にする（打消の加護で消えず、時界の加護の結界で遅くも消えもしない）。
+## ステージ側の弾の一斉消去（フェーズの切り替え・ボス撃破など）では、これまでどおり消える
+@export var immune_to_blessings: bool = false
 ## 敵に接触している間ダメージを与える間隔（秒）。
 ## 0 = 無効で、従来どおり進入時（area_entered）に1回だけダメージを与える。
 ## 0より大きいときは進入時ダメージと貫通判定を行わず、この間隔でダメージを与え続ける。
@@ -64,6 +67,10 @@ enum SpawnPositionMode {
 @export var base_direction: Vector2 = Vector2.DOWN
 @export var angle_spread: float = 0.0  # 扇状に広がる角度（度）
 @export var angle_offset: float = 0.0  # 基準角度からのオフセット
+## 連射（RAPID_FIRE）で、angle_spread の範囲を1発ずつ掃くように撃つ（FIXED 以外の向きでも）。
+## 基準の向きは撃ち始めに決める（TO_PLAYER なら撃ち始めのプレイヤーの位置を中心に掃く）。
+## FIXED は従来どおり、この設定がなくても掃く
+@export var sweep_spread: bool = false
 
 # === 円形配置設定 ===
 @export var circle_radius: float = 100.0
@@ -110,7 +117,10 @@ enum SpawnPositionMode {
 ## 追尾区間（homing_distance）を飛ぶ間に補正できる横ズレ量（px）。0 = 追尾なし。
 @export var homing_correction_px: float = 0.0
 ## 追尾が有効な飛行距離（px）。秒ではなく距離で切ることで弾速差の影響を受けない。
+## 追尾開始（homing_start_distance を飛んだ時点）から数える。
 @export var homing_distance: float = 800.0
+## 発射後、追尾を始めるまでに直進する距離（px）。ロックもこの時点で行う。
+@export var homing_start_distance: float = 100.0
 ## ロック対象を進行方向から何度以内に絞るか（度）。真横・後方の敵を掴まないようにする。
 @export var homing_lock_angle_deg: float = 60.0
 ## 角速度の上限（度/秒）。低速弾で旋回が過剰にならないようにする安全弁。

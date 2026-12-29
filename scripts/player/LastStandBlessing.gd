@@ -1,11 +1,11 @@
 extends BlessingBase
 
 ## 背水の加護：プレイヤーの残HPが少ないほど与ダメージが増加する（常時型）。
-## 残HP割合が floor_ratio（既定0.3=3割）以下で最大(+laststand_max_pct)、満タンで +0%（線形）。
-## 体力の減り具合の計算（_low_hp_factor）は BlessingBase にある。
+## 残HP割合が start_ratio（laststand_start_ratio）以上で +0%、floor_ratio（laststand_floor_ratio）以下で
+## 最大(+laststand_max_pct)、間は線形。体力の減り具合の計算（_low_hp_factor）は BlessingBase にある。
 ## エンチャント「必死」(laststand_cdr_pct) 装着時は、同じ低HP係数で魔法クールタイムを短縮する。
 
-var _max_pct: float = 1.5
+var _max_pct: float = 1.0
 var _cdr_pct: float = 0.0  # 必死：最低HP時のクールタイム短縮率（未装着なら0）
 
 

@@ -5,7 +5,7 @@
 #     2. 回復しても追加の体力は増えない
 #     3. 追加の体力だけが減ったときも hp_changed / extra_hp_changed が出る
 #   体力増強の加護
-#     4. 最大体力（加護・増健の反映後）の割合だけ追加の体力を得る
+#     4. 最大体力（加護の基礎値まで反映、増健など上昇エンチャントは除外）の割合だけ追加の体力を得る
 #     5. 加護を外すと追加の体力は 0 になる
 #     6. ティア値と付与先（体力増強のみ）
 #   BlessingContainer（致命傷の判定）
@@ -150,14 +150,16 @@ func test_grants_extra_hp_from_boosted_max_hp() -> void:
     assert_int(player.hp_node.extra_hp_max).is_equal(expected[level])
 
 
-func test_extra_hp_includes_hp_add_enchantment() -> void:
-  # 素の最大体力 10 + 加護 5 + 増健 Lv3（+10）= 25 → Lv1（+50%）で 12.5 → 13
+func test_extra_hp_excludes_hp_add_enchantment() -> void:
+  # 庇護の参照する最大体力は増健など上昇エンチャントを含まない。
+  # 素の最大体力 10 + 加護の基礎 5 = 15 を基準に Lv1（+50%）で 7.5 → 8。
+  # 最大体力自体は増健 Lv3（+40）で 55 に増える。
   var player := _make_player(10)
   var enchants := {load(ENCHANT_PATH): 1, load(HP_ADD_PATH): 3}
   _equip(HpBoostBlessing, _make_inst({"hp_add": 5}, enchants), player)
 
-  assert_int(player.hp_node.max_hp).is_equal(25)
-  assert_int(player.hp_node.extra_hp).is_equal(13)
+  assert_int(player.hp_node.max_hp).is_equal(55)
+  assert_int(player.hp_node.extra_hp).is_equal(8)
 
 
 func test_no_extra_hp_without_enchantment() -> void:

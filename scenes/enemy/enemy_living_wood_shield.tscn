@@ -60,6 +60,7 @@ bullet_lifetime = 0.0
 bullet_lifetime_max = 0.0
 auto_start = false
 penetration_count = 0
+immune_to_blessings = false
 contact_damage_tick_sec = 0.0
 bullet_visual_config = SubResource("Resource_b76vi")
 bullet_count = 1
@@ -78,6 +79,7 @@ direction_type = 1
 base_direction = Vector2(0, 1)
 angle_spread = 0.0
 angle_offset = 0.0
+sweep_spread = false
 circle_radius = 100.0
 rotation_speed = 90.0
 rotation_duration = 3.0
@@ -137,4 +139,5 @@ auto_create_core = true
 
 [node name="CounterAttackAI" type="Node" parent="." node_paths=PackedStringArray("attack_core_slot")]
 script = ExtResource("13_3rqqi")
+counter_cooldown_sec = 0.067
 attack_core_slot = NodePath("../AttackCoreSlot")

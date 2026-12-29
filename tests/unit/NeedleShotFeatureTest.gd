@@ -392,11 +392,11 @@ func test_resource_file_loads() -> void:
 
   assert_object(core).is_not_null()
   assert_str(str(core.id)).is_equal("attackcore_needleshot")
-  assert_float(core.damage_base).is_equal_approx(2.0, 0.001)
+  assert_float(core.damage_base).is_equal_approx(3.0, 0.001)
   assert_float(core.cooldown_sec_base).is_equal_approx(1.5, 0.001)
 
   var pattern: AttackPattern = core.attack_pattern
-  assert_float(pattern.contact_damage_tick_sec).is_equal_approx(TICK, 0.0001)
+  assert_float(pattern.contact_damage_tick_sec).is_equal_approx(1.0 / 15.0, 0.0001)  # 15回/秒
   assert_int(pattern.penetration_count).is_equal(-1)
   assert_float(pattern.bullet_lifetime).is_equal_approx(0.0, 0.001)
   # bullet_lifetime = 0（無限）と併用するため persist_offscreen は false 必須。

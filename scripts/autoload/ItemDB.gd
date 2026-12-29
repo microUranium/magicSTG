@@ -8,7 +8,8 @@ const ITEM_DIR := "res://resources/data"
 func _ready():
   var tic := Time.get_ticks_msec()
 
-  for file in DirAccess.get_files_at(ITEM_DIR):
+  # エクスポート後は .tres が .tres.remap になるため、DirAccess ではなく元のファイル名を返す ResourceLoader で列挙する
+  for file in ResourceLoader.list_directory(ITEM_DIR):
     if not file.ends_with(".tres"):
       continue
     var res: Resource = load("%s/%s" % [ITEM_DIR, file])

@@ -32,6 +32,11 @@ func before_test():
 func after_test():
   if test_scene:
     test_scene.queue_free()
+  # 節は test_scene ではなくルート直下に追加される。
+  # "enemies" グループの節が残ると、後に実行されるテスト（追尾のロック判定など）に影響する。
+  for node in get_tree().root.get_children():
+    if node is WormSegment:
+      node.queue_free()
 
 
 func _create_mock_segment_scene() -> PackedScene:

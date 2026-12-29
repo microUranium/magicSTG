@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-var player_scene: Player = preload("res://scenes/player/Player.tscn").instantiate()
+var player_scene: Player = preload("res://scenes/player/player.tscn").instantiate()
 
 
 func test_pick_up_queues_free_and_calls_player() -> void:
